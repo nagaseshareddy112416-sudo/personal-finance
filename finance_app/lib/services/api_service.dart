@@ -24,7 +24,7 @@ class ApiService {
 
   static const String _savedUrlKey = 'custom_api_base_url';
 
-  static const String activeTunnelUrl = 'https://rubber-times-differently-state.trycloudflare.com/api';
+  static const String activeTunnelUrl = 'https://personal-finance-ko99.onrender.com/api';
   static const String localLanUrl = 'http://10.246.242.44:5000/api';
 
   /// Default API base URL using our active Cloudflare tunnel for external access
@@ -74,11 +74,12 @@ class ApiService {
       // 2. If user saved a custom non-ephemeral URL (e.g. self-hosted LAN IP or dedicated domain), verify it
       if (saved != null && 
           saved.isNotEmpty && 
-          !saved.contains('trycloudflare.com')) {
+          !saved.contains('trycloudflare.com') &&
+          !saved.contains('10.246.')) {
         try {
           final ping = await http
               .get(Uri.parse('$saved/dashboard/summary'))
-              .timeout(const Duration(milliseconds: 2500));
+              .timeout(const Duration(milliseconds: 5000));
           if (ping.statusCode == 200 || ping.statusCode == 401) {
             baseUrl = saved;
             return;
@@ -86,32 +87,10 @@ class ApiService {
         } catch (_) {}
       }
 
-      // Check active cloud tunnel first (works seamlessly on 4G/5G cellular + Wi-Fi)
-      try {
-        final ping = await http
-            .get(Uri.parse('$activeTunnelUrl/dashboard/summary'))
-            .timeout(const Duration(milliseconds: 3000));
-        if (ping.statusCode == 200 || ping.statusCode == 401) {
-          baseUrl = activeTunnelUrl;
-          await prefs.setString(_savedUrlKey, baseUrl);
-          return;
-        }
-      } catch (_) {}
-
-      // Fallback to local LAN if tunnel is unreachable but on same local Wi-Fi
-      try {
-        final ping = await http
-            .get(Uri.parse('$localLanUrl/dashboard/summary'))
-            .timeout(const Duration(milliseconds: 1000));
-        if (ping.statusCode == 200 || ping.statusCode == 401) {
-          baseUrl = localLanUrl;
-          await prefs.setString(_savedUrlKey, baseUrl);
-          return;
-        }
-      } catch (_) {}
-
+      // 3. Default to permanent 24/7 cloud Render backend
       baseUrl = activeTunnelUrl;
       await prefs.setString(_savedUrlKey, baseUrl);
+      return;
     } catch (_) {
       baseUrl = activeTunnelUrl;
     }
