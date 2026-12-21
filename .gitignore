@@ -1,0 +1,21 @@
+# Build outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
+finance_app/build/
+finance_app/.dart_tool/
+finance_app/.flutter-plugins-dependencies
+finance_app/android/.gradle/
+finance_app/android/app/build/
+
+# Secrets & local binaries
+**/appsettings.Development.json
+.env*
+*.apk
+*.aab
+cloudflared.exe
+publish_apk.ps1
+start_moneywise_background.ps1
+*.log

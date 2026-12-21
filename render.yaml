@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: moneywise-api
+    runtime: docker
+    rootDir: FinanceApi
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: ADMIN_RELEASE_KEY
+        value: MoneyWise_Release_2026
